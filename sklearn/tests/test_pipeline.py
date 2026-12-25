@@ -346,6 +346,21 @@ def test_empty_pipeline_dir():
     assert "steps" in attrs
 
 
+@pytest.mark.parametrize("container", [list, tuple])
+def test_pipeline_set_params_replaces_step(container):
+    """Replacing a step works for every sequence type that `steps` accepts."""
+    steps = container([("transf", Transf()), ("clf", FitParamT())])
+    pipe = Pipeline(steps)
+    new_clf = Mult()
+
+    pipe.set_params(clf=new_clf)
+
+    assert pipe.named_steps["clf"] is new_clf
+    assert isinstance(pipe.steps, container)
+    # the sequence passed by the user is left unchanged
+    assert steps[1][1] is not new_clf
+
+
 def test_pipeline_init_tuple():
     # Pipeline accepts steps as tuple
     X = np.array([[1, 2]])
